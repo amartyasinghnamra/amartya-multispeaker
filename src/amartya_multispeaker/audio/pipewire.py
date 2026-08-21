@@ -31,6 +31,8 @@ class PipeWireBackend(AudioBackend):
 
         return {
             BackendCapability.LIST_OUTPUTS,
+            BackendCapability.GET_OUTPUT_VOLUME,
+            BackendCapability.SET_OUTPUT_VOLUME,
         }
 
     def _run(self, *command: str) -> str:
@@ -126,6 +128,57 @@ class PipeWireBackend(AudioBackend):
             )
 
         return devices
+
+    def get_output_volume(
+        self,
+        output: AudioOutput,
+    ) -> int:
+        """Return the current sink volume as a percentage."""
+
+        try:
+            result = subprocess.run(
+                [
+                    "pactl",
+                    "get-sink-volume",
+                    output.name,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+            for token in result.stdout.split():
+                if token.endswith("%"):
+                    return int(token.rstrip("%"))
+
+        except (OSError, ValueError):
+            pass
+
+        return 100
+
+    def set_output_volume(
+        self,
+        output: AudioOutput,
+        volume: int,
+    ) -> None:
+        """Set one sink's volume."""
+
+        volume = max(0, min(150, int(volume)))
+
+        try:
+            subprocess.run(
+                [
+                    "pactl",
+                    "set-sink-volume",
+                    output.name,
+                    f"{volume}%",
+                ],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except OSError:
+            pass
 
     def create_multispeaker(
         self,

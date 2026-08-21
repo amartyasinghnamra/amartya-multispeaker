@@ -32,6 +32,7 @@ class MultiSpeakerApplication(Gtk.Application):
         self.window = MultiSpeakerWindow(
             application=self,
             outputs=outputs,
+            backend=self.backend,
         )
 
         self.window.present()

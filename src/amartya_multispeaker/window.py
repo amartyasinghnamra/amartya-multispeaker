@@ -320,8 +320,11 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
         self,
         application: Gtk.Application,
         outputs: list[AudioOutput],
+        backend: AudioBackend,
         refresh_callback: Callable[[], list[AudioOutput]] | None = None,
     ) -> None:
+        self.backend = backend
+
         super().__init__(
             application=application,
             title="Amartya Multi-Speaker",
@@ -665,20 +668,12 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
         output: AudioOutput,
         volume: int,
     ) -> None:
-        try:
-            subprocess.run(
-                [
-                    "pactl",
-                    "set-sink-volume",
-                    output.name,
-                    f"{volume}%",
-                ],
-                check=False,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-        except OSError:
-            pass
+        """Apply an individual output volume through the audio backend."""
+
+        self.backend.set_output_volume(
+            output,
+            volume,
+        )
 
     def _on_master_volume_changed(
         self,
@@ -707,50 +702,20 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
         output: AudioOutput,
         value: int,
     ) -> None:
-        try:
-            subprocess.run(
-                [
-                    "pactl",
-                    "set-sink-volume",
-                    output.name,
-                    f"{value}%",
-                ],
-                check=False,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-        except OSError:
-            pass
+        """Apply a sink volume through the audio backend."""
+
+        self.backend.set_output_volume(
+            output,
+            value,
+        )
 
     def _get_volume(
         self,
         output: AudioOutput,
     ) -> int:
-        try:
-            result = subprocess.run(
-                [
-                    "pactl",
-                    "get-sink-volume",
-                    output.name,
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+        """Read an output volume through the audio backend."""
 
-            for token in result.stdout.split():
-                if token.endswith("%"):
-                    return int(
-                        token.rstrip("%")
-                    )
-
-        except (
-            OSError,
-            ValueError,
-        ):
-            pass
-
-        return 100
+        return self.backend.get_output_volume(output)
 
     # =============================================================
     # Refresh

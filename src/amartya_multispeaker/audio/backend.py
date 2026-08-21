@@ -29,6 +29,8 @@ class BackendCapability(Enum):
     REMOVE_MULTISPEAKER = auto()
     SET_DEFAULT_OUTPUT = auto()
     GET_DEFAULT_OUTPUT = auto()
+    GET_OUTPUT_VOLUME = auto()
+    SET_OUTPUT_VOLUME = auto()
     MONITOR_DEVICES = auto()
     LATENCY_COMPENSATION = auto()
 
@@ -83,6 +85,33 @@ class AudioBackend:
         """Remove the MultiSpeaker output."""
 
         raise NotImplementedError
+
+    def get_output_volume(
+        self,
+        output: AudioOutput,
+    ) -> int:
+        """Return the current output volume as a percentage."""
+
+        raise NotImplementedError
+
+    def set_output_volume(
+        self,
+        output: AudioOutput,
+        volume: int,
+    ) -> None:
+        """Set one output's volume."""
+
+        raise NotImplementedError
+
+    def set_outputs_volume(
+        self,
+        outputs: list[AudioOutput],
+        volume: int,
+    ) -> None:
+        """Set the volume of multiple outputs."""
+
+        for output in outputs:
+            self.set_output_volume(output, volume)
 
     def set_default_output(
         self,
