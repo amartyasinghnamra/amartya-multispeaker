@@ -49,3 +49,21 @@ python3 src/amartya_multispeaker.py
 - Amartya OS PPA distribution
 
 > MultiSpeaker combines speakers; it does not replace the acoustic role of a subwoofer.
+
+## v0.1.0-pre1
+
+First functional pre-release of Amartya MultiSpeaker.
+
+### Included
+- PipeWire-based MultiSpeaker virtual audio sink
+- Simultaneous playback through multiple physical audio outputs
+- Dynamic output discovery through PipeWire
+- Persistent user-level systemd service
+- Automatic startup with the user audio session
+
+### Current limitations
+- Graphical control interface is still under development.
+- Output routing is currently automatic rather than fully user-selectable from the GUI.
+- A brief startup synchronization offset may occur on first playback activation on some output paths.
+
+This release is intended for developer and early-user testing.
