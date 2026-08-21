@@ -9,7 +9,13 @@ system.
 It provides a graphical interface for selecting and controlling
 multiple speakers while a persistent native PipeWire engine handles
 the audio routing.
-<img width="1920" height="1080" alt="Screenshot From 2026-08-21 22-28-14" src="https://github.com/user-attachments/assets/02fd1206-9afe-4b90-9332-946581a690aa" />
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/02fd1206-9afe-4b90-9332-946581a690aa"
+    alt="Amartya Multi-Speaker"
+    width="1920"
+  />
+</p>
 
 ## Features
 
