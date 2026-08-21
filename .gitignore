@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Native build artifacts
+*.o
+*.so
+*.a
+
+# Local native test binaries
+native/pipewire/bin/
+native/pipewire/test-graph
+native/pipewire/multispeaker-observer
+native/pipewire/multispeaker-engine
+
+# Virtual environments
+.venv/
+venv/
+
+# IDE/editor files
+.vscode/
+.idea/
+
+# Local build/package output
+build/
+dist/
+*.deb
+
+# OS/editor junk
+.DS_Store
+*~
