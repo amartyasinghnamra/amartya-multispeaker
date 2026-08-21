@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/packaging/.build"
 PKG="$BUILD/deb"
@@ -108,6 +110,8 @@ chmod 755 "$PKG/DEBIAN/postinst"
 chmod 755 "$PKG/DEBIAN/prerm"
 
 echo "==> Building Debian package"
+
+find "$PKG" -exec touch --date="@${SOURCE_DATE_EPOCH}" {} +
 
 dpkg-deb --build --root-owner-group \
     "$PKG" \
