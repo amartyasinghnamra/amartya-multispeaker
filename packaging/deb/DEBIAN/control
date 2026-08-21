@@ -1,0 +1,13 @@
+Package: amartya-multispeaker
+Version: 0.1.0~pre3
+Section: sound
+Priority: optional
+Architecture: amd64
+Maintainer: Amartya Singh Namra
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, pipewire, pipewire-pulse, wireplumber, pulseaudio-utils
+Description: Amartya Multi-Speaker
+ Multi-output audio routing for PipeWire.
+ .
+ Provides a graphical GTK interface and a persistent user-level
+ PipeWire audio engine for simultaneous playback through multiple
+ physical audio outputs.

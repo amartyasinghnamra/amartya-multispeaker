@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Amartya Multi-Speaker
+Comment=Use multiple audio outputs together as one speaker system
+Exec=amartya-multispeaker
+Icon=io.amartya.MultiSpeaker
+Terminal=false
+Type=Application
+Categories=AudioVideo;Audio;GTK;
+StartupNotify=true
+StartupWMClass=io.amartya.MultiSpeaker

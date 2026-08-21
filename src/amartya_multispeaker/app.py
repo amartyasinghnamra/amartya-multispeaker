@@ -1,24 +1,10 @@
 """
 MultiSpeaker application entry point.
-
-This module starts GTK and connects the graphical application
-to the audio backend.
-
-Architecture:
-
-    app.py
-       ↓
-    PipeWireBackend
-       ↓
-    AudioOutput objects
-       ↓
-    MultiSpeakerWindow
 """
 
 import gi
 
 gi.require_version("Gtk", "4.0")
-
 from gi.repository import Gtk
 
 from .audio.pipewire import PipeWireBackend
@@ -33,25 +19,27 @@ class MultiSpeakerApplication(Gtk.Application):
             application_id="io.amartya.MultiSpeaker",
         )
 
+        self.backend = PipeWireBackend()
+        self.window = None
+
     def do_activate(self) -> None:
-        """Create and display the main application window."""
+        if self.window is not None:
+            self.window.present()
+            return
 
-        backend = PipeWireBackend()
-        outputs = backend.list_outputs()
+        outputs = self.backend.list_outputs()
 
-        window = MultiSpeakerWindow(
+        self.window = MultiSpeakerWindow(
             application=self,
             outputs=outputs,
+            backend=self.backend,
         )
 
-        window.present()
+        self.window.present()
 
 
 def main() -> None:
-    """Start MultiSpeaker."""
-
     application = MultiSpeakerApplication()
-
     application.run()
 
 
