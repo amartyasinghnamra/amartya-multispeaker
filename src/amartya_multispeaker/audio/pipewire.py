@@ -223,6 +223,14 @@ class PipeWireBackend(AudioBackend):
                 "Could not stop the MultiSpeaker engine"
             )
 
+    def restart_multispeaker(self) -> None:
+        """Restart the engine so it re-reads the selected outputs."""
+
+        if not self._engine("restart"):
+            raise RuntimeError(
+                "Could not restart the MultiSpeaker engine"
+            )
+
     def is_multispeaker_active(self) -> bool:
         """Return True if the engine service is running."""
 

@@ -86,6 +86,11 @@ class AudioBackend:
 
         raise NotImplementedError
 
+    def restart_multispeaker(self) -> None:
+        """Restart MultiSpeaker so a changed output set takes effect."""
+
+        raise NotImplementedError
+
     def is_multispeaker_active(self) -> bool:
         """Return True if the MultiSpeaker output currently exists."""
 

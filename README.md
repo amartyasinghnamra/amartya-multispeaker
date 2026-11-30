@@ -121,7 +121,7 @@ dist/
 For example:
 
 ```text
-dist/amartya-multispeaker_0.1.0~pre5_amd64.deb
+dist/amartya-multispeaker_0.1.0~pre6_amd64.deb
 ```
 
 ## Installing
@@ -129,7 +129,7 @@ dist/amartya-multispeaker_0.1.0~pre5_amd64.deb
 Install the generated package with:
 
 ```bash
-sudo apt install ./dist/amartya-multispeaker_0.1.0~pre5_amd64.deb
+sudo apt install ./dist/amartya-multispeaker_0.1.0~pre6_amd64.deb
 ```
 
 After installation, the application is available as:
@@ -163,6 +163,25 @@ systemctl --user status amartya-multispeaker.service
 
 The service operates inside the user's PipeWire session.
 
+## Choosing which speakers are used
+
+The app saves your choice to:
+
+```text
+~/.config/amartya-multispeaker/outputs.conf
+```
+
+It is a plain text file with one PipeWire output name per line
+(lines starting with `#` are comments). The audio engine reads it
+when it starts:
+
+- no file: MultiSpeaker plays through **all** outputs
+- file present: MultiSpeaker plays **only** through the listed outputs
+
+You normally never edit it by hand. The app rewrites it and restarts
+the engine whenever you switch a speaker on or off. Names can be
+listed with `pactl list sinks short`.
+
 ## Reproducible builds
 
 The Debian package build is designed to be reproducible.
@@ -177,13 +196,13 @@ Verify reproducibility with:
 
 ```bash
 ./packaging/build-deb.sh
-cp dist/amartya-multispeaker_0.1.0~pre5_amd64.deb /tmp/build-1.deb
+cp dist/amartya-multispeaker_0.1.0~pre6_amd64.deb /tmp/build-1.deb
 
 ./packaging/build-deb.sh
 
 cmp -s \
     /tmp/build-1.deb \
-    dist/amartya-multispeaker_0.1.0~pre5_amd64.deb \
+    dist/amartya-multispeaker_0.1.0~pre6_amd64.deb \
     && echo "BYTE-FOR-BYTE REPRODUCIBLE"
 ```
 

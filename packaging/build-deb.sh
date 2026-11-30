@@ -82,8 +82,8 @@ find "$PKG" -exec touch --date="@${SOURCE_DATE_EPOCH}" {} +
 
 dpkg-deb --build --root-owner-group \
     "$PKG" \
-    "$DIST/amartya-multispeaker_0.1.0~pre5_amd64.deb"
+    "$DIST/amartya-multispeaker_0.1.0~pre6_amd64.deb"
 
 echo
 echo "==> Package created:"
-ls -lh "$DIST/amartya-multispeaker_0.1.0~pre5_amd64.deb"
+ls -lh "$DIST/amartya-multispeaker_0.1.0~pre6_amd64.deb"

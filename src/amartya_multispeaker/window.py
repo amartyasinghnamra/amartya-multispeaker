@@ -18,6 +18,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, GLib, Pango
 
 from .audio.backend import AudioOutput
+from .config import load_enabled_outputs
 
 
 class DeviceRow(Gtk.Box):
@@ -335,9 +336,10 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
         self.outputs = self._filter_outputs(outputs)
         self.refresh_callback = refresh_callback
 
-        self.selected: set[str] = set(
-            output.name
-            for output in self.outputs
+        self.selected: set[str] = self._saved_selection(
+            self.outputs,
+            known=set(),
+            previous=set(),
         )
 
         self.device_rows: dict[
@@ -621,6 +623,33 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
     # =============================================================
 
     @staticmethod
+    def _saved_selection(
+        outputs: list[AudioOutput],
+        known: set[str],
+        previous: set[str],
+    ) -> set[str]:
+        """
+        Work out which outputs are switched on.
+
+        With a saved choice, exactly the saved outputs are on (this
+        is what the engine routes to). With no saved choice the
+        engine uses every output, so every output is shown as on,
+        including ones that appeared since the last refresh.
+        """
+
+        saved = load_enabled_outputs()
+
+        if saved is not None:
+            wanted = set(saved)
+            return {o.name for o in outputs if o.name in wanted}
+
+        return {
+            o.name
+            for o in outputs
+            if o.name in previous or o.name not in known
+        }
+
+    @staticmethod
     def _filter_outputs(
         outputs: list[AudioOutput],
     ) -> list[AudioOutput]:
@@ -756,15 +785,20 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
             self.selected
         )
 
+        known = {
+            output.name
+            for output in self.outputs
+        }
+
         self.outputs = self._filter_outputs(
             outputs
         )
 
-        self.selected = {
-            output.name
-            for output in self.outputs
-            if output.name in old_selected
-        }
+        self.selected = self._saved_selection(
+            self.outputs,
+            known=known,
+            previous=old_selected,
+        )
 
         self._populate_devices()
         self._update_status()
