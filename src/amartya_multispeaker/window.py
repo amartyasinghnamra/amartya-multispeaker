@@ -401,6 +401,25 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
 
         header.append(refresh)
 
+        self.engine_switch = Gtk.Switch()
+        self.engine_switch.set_valign(Gtk.Align.CENTER)
+        self.engine_switch.set_tooltip_text(
+            "Turn MultiSpeaker on or off"
+        )
+
+        self._engine_toggle_busy = True
+        self.engine_switch.set_active(
+            self.backend.is_multispeaker_active()
+        )
+        self._engine_toggle_busy = False
+
+        self.engine_switch.connect(
+            "state-set",
+            self._on_engine_toggled,
+        )
+
+        header.append(self.engine_switch)
+
         root.append(header)
 
         # ---------------------------------------------------------
@@ -751,6 +770,41 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
         self._update_status()
 
     # =============================================================
+    # MultiSpeaker on/off
+    # =============================================================
+
+    def _on_engine_toggled(
+        self,
+        switch: Gtk.Switch,
+        state: bool,
+    ) -> bool:
+        if self._engine_toggle_busy:
+            return False
+
+        try:
+            if state:
+                self.backend.create_multispeaker(
+                    [
+                        output
+                        for output in self.outputs
+                        if output.name in self.selected
+                    ]
+                )
+            else:
+                self.backend.remove_multispeaker()
+        except Exception:
+            # Keep the switch in sync with what really happened.
+            self._engine_toggle_busy = True
+            switch.set_active(not state)
+            self._engine_toggle_busy = False
+            self._update_status()
+            return True
+
+        switch.set_state(state)
+        self._update_status()
+        return True
+
+    # =============================================================
     # Routing
     # =============================================================
 
@@ -786,7 +840,17 @@ class MultiSpeakerWindow(Gtk.ApplicationWindow):
     def _update_status(self) -> None:
         count = len(self.selected)
 
-        if count:
+        engine_switch = getattr(self, "engine_switch", None)
+
+        if engine_switch is not None and not engine_switch.get_active():
+            self.status_dot.set_text("● Off")
+            self.status_dot.remove_css_class("status-active")
+            self.status_dot.add_css_class("status-idle")
+            self.bottom_status.set_text(
+                "○ MultiSpeaker is off"
+            )
+
+        elif count:
             self.status_dot.set_text(
                 "● Active"
             )

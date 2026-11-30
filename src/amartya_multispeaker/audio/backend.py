@@ -86,6 +86,11 @@ class AudioBackend:
 
         raise NotImplementedError
 
+    def is_multispeaker_active(self) -> bool:
+        """Return True if the MultiSpeaker output currently exists."""
+
+        return False
+
     def get_output_volume(
         self,
         output: AudioOutput,

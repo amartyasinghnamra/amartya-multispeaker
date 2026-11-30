@@ -264,4 +264,6 @@ Linux application.
 
 ## License
 
-See `LICENSE`.
+Amartya Multi-Speaker is free software, licensed under the
+GNU General Public License v3.0 or later (GPL-3.0-or-later).
+See `LICENSE` for the full text.

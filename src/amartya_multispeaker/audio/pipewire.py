@@ -31,6 +31,8 @@ class PipeWireBackend(AudioBackend):
 
         return {
             BackendCapability.LIST_OUTPUTS,
+            BackendCapability.CREATE_MULTISPEAKER,
+            BackendCapability.REMOVE_MULTISPEAKER,
             BackendCapability.GET_OUTPUT_VOLUME,
             BackendCapability.SET_OUTPUT_VOLUME,
         }
@@ -180,18 +182,51 @@ class PipeWireBackend(AudioBackend):
         except OSError:
             pass
 
+    ENGINE_SERVICE = "amartya-multispeaker.service"
+
+    def _engine(self, action: str) -> bool:
+        """Run a systemctl --user action on the engine service."""
+
+        try:
+            result = subprocess.run(
+                ["systemctl", "--user", action, self.ENGINE_SERVICE],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError:
+            return False
+
+        return result.returncode == 0
+
     def create_multispeaker(
         self,
         outputs: list[AudioOutput],
     ) -> None:
-        """Create the MultiSpeaker virtual output."""
+        """
+        Turn the MultiSpeaker virtual output on.
 
-        raise NotImplementedError
+        The native engine owns the virtual sink, so enabling it
+        means starting the engine service.
+        """
+
+        if not self._engine("start"):
+            raise RuntimeError(
+                "Could not start the MultiSpeaker engine"
+            )
 
     def remove_multispeaker(self) -> None:
-        """Remove the MultiSpeaker virtual output."""
+        """Turn the MultiSpeaker virtual output off."""
 
-        raise NotImplementedError
+        if not self._engine("stop"):
+            raise RuntimeError(
+                "Could not stop the MultiSpeaker engine"
+            )
+
+    def is_multispeaker_active(self) -> bool:
+        """Return True if the engine service is running."""
+
+        return self._engine("is-active")
 
     def set_default_output(
         self,

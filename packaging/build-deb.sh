@@ -16,6 +16,7 @@ mkdir -p \
     "$PKG/usr/libexec/amartya-multispeaker" \
     "$PKG/usr/lib/systemd/user" \
     "$PKG/usr/share/applications" \
+    "$PKG/usr/share/doc/amartya-multispeaker" \
     "$PKG/usr/share/icons/hicolor/scalable/apps" \
     "$DIST"
 
@@ -62,6 +63,9 @@ echo "==> Installing systemd user service"
 
 cp "$ROOT/systemd/amartya-multispeaker.service" \
     "$PKG/usr/lib/systemd/user/"
+
+cp "$ROOT/packaging/debian/copyright" \
+    "$PKG/usr/share/doc/amartya-multispeaker/copyright"
 
 echo "==> Installing Debian metadata"
 
