@@ -1,4 +1,4 @@
 #!/bin/sh
 set -e
-systemctl --user disable --now amartya-multispeaker.service 2>/dev/null || true
+systemctl --global disable amartya-multispeaker.service 2>/dev/null || true
 exit 0

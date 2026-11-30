@@ -121,7 +121,7 @@ dist/
 For example:
 
 ```text
-dist/amartya-multispeaker_0.1.0~pre3_amd64.deb
+dist/amartya-multispeaker_0.1.0~pre4_amd64.deb
 ```
 
 ## Installing
@@ -129,7 +129,7 @@ dist/amartya-multispeaker_0.1.0~pre3_amd64.deb
 Install the generated package with:
 
 ```bash
-sudo apt install ./dist/amartya-multispeaker_0.1.0~pre3_amd64.deb
+sudo apt install ./dist/amartya-multispeaker_0.1.0~pre4_amd64.deb
 ```
 
 After installation, the application is available as:
@@ -177,13 +177,13 @@ Verify reproducibility with:
 
 ```bash
 ./packaging/build-deb.sh
-cp dist/amartya-multispeaker_0.1.0~pre3_amd64.deb /tmp/build-1.deb
+cp dist/amartya-multispeaker_0.1.0~pre4_amd64.deb /tmp/build-1.deb
 
 ./packaging/build-deb.sh
 
 cmp -s \
     /tmp/build-1.deb \
-    dist/amartya-multispeaker_0.1.0~pre3_amd64.deb \
+    dist/amartya-multispeaker_0.1.0~pre4_amd64.deb \
     && echo "BYTE-FOR-BYTE REPRODUCIBLE"
 ```
 

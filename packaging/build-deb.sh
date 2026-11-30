@@ -63,11 +63,6 @@ echo "==> Installing systemd user service"
 cp "$ROOT/systemd/amartya-multispeaker.service" \
     "$PKG/usr/lib/systemd/user/"
 
-# Enable at every login for all users (ships the symlink in the package)
-mkdir -p "$PKG/usr/lib/systemd/user/default.target.wants"
-ln -s ../amartya-multispeaker.service \
-    "$PKG/usr/lib/systemd/user/default.target.wants/amartya-multispeaker.service"
-
 echo "==> Installing Debian metadata"
 
 cp "$ROOT/packaging/debian/control" \
@@ -83,8 +78,8 @@ find "$PKG" -exec touch --date="@${SOURCE_DATE_EPOCH}" {} +
 
 dpkg-deb --build --root-owner-group \
     "$PKG" \
-    "$DIST/amartya-multispeaker_0.1.0~pre3_amd64.deb"
+    "$DIST/amartya-multispeaker_0.1.0~pre4_amd64.deb"
 
 echo
 echo "==> Package created:"
-ls -lh "$DIST/amartya-multispeaker_0.1.0~pre3_amd64.deb"
+ls -lh "$DIST/amartya-multispeaker_0.1.0~pre4_amd64.deb"
