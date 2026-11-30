@@ -21,6 +21,8 @@ mkdir -p \
 
 echo "==> Building native PipeWire engine"
 
+cd "$ROOT"
+
 gcc \
     -Inative/pipewire/include \
     native/pipewire/engine.c \
@@ -32,7 +34,7 @@ chmod 755 "$PKG/usr/libexec/amartya-multispeaker/multispeaker-engine"
 
 echo "==> Installing Python application"
 
-cp -a src/amartya_multispeaker \
+cp -a "$ROOT/src/amartya_multispeaker" \
     "$PKG/usr/lib/python3/dist-packages/"
 
 find "$PKG/usr/lib/python3/dist-packages" \
@@ -58,56 +60,22 @@ cp \
 
 echo "==> Installing systemd user service"
 
-cat > "$PKG/usr/lib/systemd/user/amartya-multispeaker.service" <<'SERVICE'
-[Unit]
-Description=Amartya MultiSpeaker audio engine
-After=pipewire.service pipewire-pulse.service wireplumber.service
-Wants=pipewire.service pipewire-pulse.service wireplumber.service
+cp "$ROOT/systemd/amartya-multispeaker.service" \
+    "$PKG/usr/lib/systemd/user/"
 
-[Service]
-Type=simple
-ExecStart=/usr/libexec/amartya-multispeaker/multispeaker-engine
-Restart=on-failure
-RestartSec=2
+# Enable at every login for all users (ships the symlink in the package)
+mkdir -p "$PKG/usr/lib/systemd/user/default.target.wants"
+ln -s ../amartya-multispeaker.service \
+    "$PKG/usr/lib/systemd/user/default.target.wants/amartya-multispeaker.service"
 
-[Install]
-WantedBy=default.target
-SERVICE
+echo "==> Installing Debian metadata"
 
-echo "==> Creating Debian metadata"
+cp "$ROOT/packaging/debian/control" \
+   "$ROOT/packaging/debian/postinst" \
+   "$ROOT/packaging/debian/prerm" \
+   "$PKG/DEBIAN/"
 
-cat > "$PKG/DEBIAN/control" <<'CONTROL'
-Package: amartya-multispeaker
-Version: 0.1.0~pre3
-Section: sound
-Priority: optional
-Architecture: amd64
-Maintainer: Amartya Singh Namra
-Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, pipewire, pipewire-pulse, wireplumber, pulseaudio-utils
-Description: Amartya Multi-Speaker
- Multi-output audio routing for PipeWire.
- .
- Provides a graphical GTK interface and a persistent user-level
- PipeWire audio engine for simultaneous playback through multiple
- physical audio outputs.
-CONTROL
-
-cat > "$PKG/DEBIAN/postinst" <<'POSTINST'
-#!/bin/sh
-set -e
-systemctl --user daemon-reload 2>/dev/null || true
-exit 0
-POSTINST
-
-cat > "$PKG/DEBIAN/prerm" <<'PRERM'
-#!/bin/sh
-set -e
-systemctl --user disable --now amartya-multispeaker.service 2>/dev/null || true
-exit 0
-PRERM
-
-chmod 755 "$PKG/DEBIAN/postinst"
-chmod 755 "$PKG/DEBIAN/prerm"
+chmod 755 "$PKG/DEBIAN/postinst" "$PKG/DEBIAN/prerm"
 
 echo "==> Building Debian package"
 
