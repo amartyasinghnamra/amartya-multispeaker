@@ -1,0 +1,30 @@
+name: Fedora RPM build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Fedora build dependencies
+        run: |
+          dnf -y install gcc make pkgconf-pkg-config pipewire-devel python3-devel \
+            rpm-build python3-gobject gtk4 pipewire pipewire-pulseaudio \
+            wireplumber pulseaudio-utils
+      - name: Build RPM
+        run: ./packaging/fedora/build-rpm.sh
+      - name: Inspect RPM artifacts
+        run: |
+          rpm -qip dist/*.rpm
+          rpm -qlp dist/*.rpm
+      - name: Upload RPM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedora-rpm
+          path: dist/*.rpm

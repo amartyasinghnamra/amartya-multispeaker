@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 -c 'from amartya_multispeaker.app import main; main()'
